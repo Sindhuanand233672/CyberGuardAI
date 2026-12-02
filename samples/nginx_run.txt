@@ -1,0 +1,118 @@
+[Agent] Goal received: Investigate nginx vulnerabilities
+[Agent] Model: gemini-3.5-flash-lite | max steps: 12
+
+--- Step 1 ---
+[Action] resolve_product_cpe({"product_name": "nginx"})
+[Observation] ok: {"query": "nginx", "candidates": [{"cpe_prefix": "cpe:2.3:a:igor_sysoev:nginx", "example_title": "Nginx 0.1.27"}]}
+
+--- Step 2 ---
+[Action] search_cves({"limit": 8, "cpe_prefix": "cpe:2.3:a:igor_sysoev:nginx"})
+[Observation] ok: {"total_matches": 0, "cves": []}
+
+--- Step 3 ---
+[Action] resolve_product_cpe({"product_name": "f5 nginx"})
+[Observation] ok: {"query": "f5 nginx", "candidates": [{"cpe_prefix": "cpe:2.3:a:f5:nginx_controller", "example_title": "F5 NGINX Controller"}]}
+
+--- Step 4 ---
+[Action] search_cves({"keyword": "nginx", "limit": 8})
+[Observation] ok: {"total_matches": 495, "returned": 8, "cves": [{"cve_id": "CVE-2026-137182", "published": "2026-11-30T18:18:38.170", "description": "Tinyauth is an authentic...
+
+--- Step 5 ---
+[Action] get_epss_scores({"cve_ids": ["CVE-2026-137182", "CVE-2026-137480", "CVE-2026-135150", "CVE-2026-82490", "CVE-2026-136412"]})
+[Observation] ok: {"scores": {"CVE-2026-82490": {"epss": "0.006650000", "percentile": "0.530540000"}, "CVE-2026-137480": {"epss": "0.004910000", "percentile": "0.437830000"}, ...
+
+--- Step 6 ---
+[Action] check_cisa_kev({"cve_ids": ["CVE-2026-137182", "CVE-2026-137480", "CVE-2026-135150", "CVE-2026-82490", "CVE-2026-136412"]})
+[Observation] ok: {"catalogue_size": 1810, "results": {"CVE-2026-137182": {"in_kev": false}, "CVE-2026-137480": {"in_kev": false}, "CVE-2026-135150": {"in_kev": false}, "CVE-2...
+
+--- Step 7 ---
+[Action] submit_final_report({"report_markdown": "# Vulnerability Research Report: NGINX Ecosystem & Related Components\n\n## Executive Summary\nThis research investigation focused on vu...)
+[Agent] Final report passed URL validation.
+
+[Agent] Saved report + trace in ./reports (stamp 20261202_133121).
+
+========================================================================
+FINAL SECURITY RESEARCH REPORT
+========================================================================
+# Vulnerability Research Report: NGINX Ecosystem & Related Components
+
+## Executive Summary
+This research investigation focused on vulnerabilities matching or referencing **nginx** in the NVD database. A direct search for the legacy NGINX CPE yielded no recent CVE records under the old vendor mapping (`igor_sysoev`), and keyword-based searches surfaced various recent ecosystem vulnerabilities involving NGINX configurations, proxy modules, ingress controllers, and downstream web applications interacting with NGINX. 
+
+This report provides a prioritized analysis of the top relevant CVEs identified during the search, detailing their CVSS scores, EPSS probabilities, CISA KEV status, and recommended remediation steps.
+
+---
+
+## Prioritized Findings Table
+
+| CVE ID | Product / Component | CVSS Score | Severity | CVSS Version | EPSS (%) | CISA KEV | Priority |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **CVE-2026-135150** | Eclipse Ditto (NGINX Reverse Proxy) | 9.1 | CRITICAL | 4.0 | 1.28% | No | **High** |
+| **CVE-2026-136412** | OpenResty stream-lua-nginx-module | 9.2 | CRITICAL | 4.0 | 0.95% | No | **High** |
+| **CVE-2026-137182** | Tinyauth (`/api/auth/nginx` endpoint) | 9.1 | CRITICAL | 3.1 | 0.82% | No | **Medium-High** |
+| **CVE-2026-82490** | openIMIS (OpenSearch Proxy via NGINX) | 8.7 | HIGH | 4.0 | 0.67% | No | **Medium** |
+| **CVE-2026-137480** | Traefik (Kubernetes Ingress NGINX Provider) | 7.0 | HIGH | 4.0 | 0.49% | No | **Medium** |
+
+---
+
+## Per-CVE Details
+
+### 1. CVE-2026-135150 (Eclipse Ditto NGINX Reverse Proxy Configuration)
+* **CVSS Score:** 9.1 (Critical) | **CVSS Version:** 4.0
+* **EPSS Score:** 1.28% (Percentile: 70.80%)
+* **CISA KEV:** Not listed
+* **Affected Versions:** Eclipse Ditto versions 1.1.0 to 3.9.9.
+* **Description:** The NGINX reverse proxy configurations shipped with Eclipse Ditto forward a client-supplied `x-ditto-pre-authenticated` header to the Ditto gateway on locations that do not apply NGINX authentication (e.g., `/api/2/connections`). Because NGINX selects locations based on normalized request URIs while forwarding raw URIs (and the gateway does not treat encoded slashes `%2f` as path separators), crafted request paths bypass authentication checks.
+* **NVD Reference URL:** [https://nvd.nist.gov/vuln/detail/CVE-2026-135150](https://nvd.nist.gov/vuln/detail/CVE-2026-135150)
+
+### 2. CVE-2026-136412 (OpenResty stream-lua-nginx-module)
+* **CVSS Score:** 9.2 (Critical) | **CVSS Version:** 4.0
+* **EPSS Score:** 0.95% (Percentile: 62.17%)
+* **CISA KEV:** Not listed
+* **Affected Versions:** OpenResty `stream-lua-nginx-module` before `0.0.20rc4`.
+* **Description:** Contains a use-after-free vulnerability allowing remote peers to trigger access to freed memory when a `receiveuntil()` pattern iterator is garbage-collected while still referenced by a socket. Attackers can interrupt or close cosocket connections to cause subsequent reads or socket closures to use stale pattern pointers, crashing or corrupting the NGINX worker.
+* **NVD Reference URL:** [https://nvd.nist.gov/vuln/detail/CVE-2026-136412](https://nvd.nist.gov/vuln/detail/CVE-2026-136412)
+
+### 3. CVE-2026-137182 (Tinyauth NGINX Endpoint)
+* **CVSS Score:** 9.1 (Critical) | **CVSS Version:** 3.1
+* **EPSS Score:** 0.82% (Percentile: 58.48%)
+* **CISA KEV:** Not listed
+* **Affected Versions:** Tinyauth versions 5.0.5 until 5.2.0.
+* **Description:** The `/api/auth/nginx` endpoint trusts client-supplied `X-Original-URL` headers when selecting application access controls in NGINX or NGINX Proxy Manager configurations that do not strip or overwrite the header. Unauthenticated or restricted users can reference public/authorized paths to bypass authentication and application-specific restrictions. Fixed in version 5.2.0.
+* **NVD Reference URL:** [https://nvd.nist.gov/vuln/detail/CVE-2026-137182](https://nvd.nist.gov/vuln/detail/CVE-2026-137182)
+
+### 4. CVE-2026-82490 (openIMIS OpenSearch Proxy)
+* **CVSS Score:** 8.7 (High) | **CVSS Version:** 4.0
+* **EPSS Score:** 0.67% (Percentile: 53.05%)
+* **CISA KEV:** Not listed
+* **Affected Versions:** openIMIS before 2026-10.
+* **Description:** Missing authorization vulnerability in the OpenSearch reporting dashboard proxy where the NGINX `auth_request` verifies only login status without checking rights before attaching hardcoded administrative credentials to proxied requests.
+* **NVD Reference URL:** [https://nvd.nist.gov/vuln/detail/CVE-2026-82490](https://nvd.nist.gov/vuln/detail/CVE-2026-82490)
+
+### 5. CVE-2026-137480 (Traefik Kubernetes Ingress NGINX Provider)
+* **CVSS Score:** 7.0 (High) | **CVSS Version:** 4.0
+* **EPSS Score:** 0.49% (Percentile: 43.78%)
+* **CISA KEV:** Not listed
+* **Affected Versions:** Traefik 3.7.15 before 3.7.18 and 3.8.0-rc.1 before 3.8.0-rc.2.
+* **Description:** Client certificate authentication bypass in the Kubernetes Ingress NGINX provider due to shared host settings colliding across Ingresses using `auth-tls-secret`.
+* **NVD Reference URL:** [https://nvd.nist.gov/vuln/detail/CVE-2026-137480](https://nvd.nist.gov/vuln/detail/CVE-2026-137480)
+
+---
+
+## Priority Reasoning
+* **CVSS & Impact:** Three of the identified findings carry a **Critical** severity (CVSS 9.1–9.2) due to remote code execution, authentication bypass, or memory corruption risks within proxy modules and gateways.
+* **EPSS Probability:** EPSS scores range between 0.49% and 1.28%, indicating low active exploitation in the wild at present.
+* **KEV Status:** None of the listed CVEs currently appear in CISA's Known Exploited Vulnerabilities catalogue.
+
+---
+
+## Recommended Next Steps
+1. **Review NGINX Proxy Configurations:** Audit all custom NGINX reverse proxy configurations (especially those handling pre-authenticated headers, `auth_request`, or `X-Original-URL`) to ensure proper header sanitization and normalization.
+2. **Patch Ecosystem Dependencies:** Update OpenResty `stream-lua-nginx-module` to version `0.0.20rc4` or later, Eclipse Ditto to versions beyond 3.9.9, and Tinyauth to version 5.2.0 or later.
+3. **Continuous Monitoring:** Maintain tracking on NGINX-related upstream components and ingress controllers for newly published advisories.
+
+---
+
+## Data Gaps and Limitations
+* Direct CPE queries for legacy NGINX identifiers (`igor_sysoev`) returned no active CVEs, requiring a keyword-based search across related proxy modules, gateways, and ecosystem integrations.
+* Affected version data for certain third-party ecosystem CVEs retrieved via keyword search was partially structured, requiring consultation of specific vendor advisories for exact upgrade paths.

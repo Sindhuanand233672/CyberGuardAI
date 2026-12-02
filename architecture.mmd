@@ -1,0 +1,35 @@
+
+flowchart TD
+    A["User Research Goal"] --> B["CLI: main.py"]
+    B --> C["Agent Controller: run_assessment()"]
+
+    C --> D["LLM: Think and Plan"]
+    D --> E["Select Tool and Arguments"]
+    E --> F["Python Tool Executor"]
+
+    F --> G{"Tool Execution Successful?"}
+
+    G -->|Yes| H["Observation: Tool Result"]
+    G -->|No| I["Observation: Error Details"]
+
+    H --> J["Return Observation to LLM"]
+    I --> J
+
+    J --> K{"LLM Decision"}
+
+    K -->|Continue Research| D
+    K -->|Retry or Change Approach| D
+    K -->|Submit Final Report| L["Final Markdown Report"]
+
+    L --> M["Save Report"]
+    J --> N["Save Execution Trace"]
+
+    subgraph Tools["Available Read-Only Tools"]
+        T1["resolve_product_cpe"]
+        T2["search_cves"]
+        T3["check_cisa_kev"]
+        T4["get_epss_scores"]
+        T5["submit_final_report"]
+    end
+
+    F --> Tools
